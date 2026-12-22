@@ -50,7 +50,8 @@ h1,h2,p{margin:0}
 .bub::after{content:"";position:absolute;left:50%;top:100%;width:4px;height:var(--tail,6px);margin-left:calc(var(--tx,0px) - 2px);background:var(--ink)}
 .bub.sad{background:#d9d3e6}.bub.good{background:var(--sun)}
 #title{position:absolute;inset:0 0 auto;text-align:center;padding:clamp(14px,3vh,48px) 16px 0;z-index:3}
-#title h1{font-size:clamp(29px,9.2vw,54px);line-height:1.28;font-weight:700;color:#fff;text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),0 7px var(--ink)}
+@media(min-width:700px){#title{padding-top:14px}#title br{display:none}}
+#title h1{font-size:clamp(29px,9.2vw,46px);line-height:1.28;font-weight:700;color:#fff;text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),0 7px var(--ink)}
 </style>
 <div id="app">
   <header id="hud"><div>
@@ -61,7 +62,7 @@ h1,h2,p{margin:0}
   </div></header>
   <main id="scene">
     <canvas id="cv" role="img" aria-label="도트로 그린 팝업스토어와 손님들"></canvas>
-    <div id="title"><h1>팝업 KPI 달성해야<br>퇴근합니다</h1></div>
+    <div id="title"><h1>팝업 KPI 달성해야 <br>퇴근합니다</h1></div>
     <div id="clock" hidden></div><div id="offer" hidden></div>
   </main>
 <style>
@@ -112,11 +113,13 @@ fieldset.off{opacity:.4}
 #end img{width:100%;display:block;margin-bottom:14px}
 #end .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #end .sub{border-color:#fff}
+#lk{display:flex;gap:6px;margin-top:10px}#lkUrl{flex:1;min-height:46px;border:3px solid #fff;background:#fff;color:var(--ink);font:16px Galmuri11,sans-serif;padding:0 10px}#lkCopy{flex:none;min-height:46px;border:0;background:var(--sun);font-weight:700;padding:0 14px}
 #msg{color:#fff;min-height:24px;margin-top:10px;font-size:14px}
 </style>
 <div id="end" hidden><div>
   <img id="rcp" alt="">
   <div class="row"><button class="go sub" id="save">이미지 저장</button><button class="go sub" id="share">결과 공유</button></div>
+  <div id="lk" hidden><input id="lkUrl" readonly aria-label="공유 링크"><button id="lkCopy">링크 복사</button></div>
   <button class="go" id="again">다시 출근하기</button>
   <p id="msg" role="status"></p>
 </div></div>
@@ -155,8 +158,9 @@ const CFG={
   halfSeconds:8                         // 오전/오후 재생 시간
 };
 /* ───────── GA4 연결: 따옴표 안에 측정 ID(G-로 시작)를 넣으면 켜집니다 ───────── */
-const GA_ID='';
+const GA_ID='G-Y698PS7HHV';
 /* 결과 공유 링크에 붙는 UTM: 바꾸고 싶으면 여기만 고치세요. utm_content에는 결과 유형이 자동으로 들어갑니다 */
+const PUBLIC_URL='https://6silverlv-netizen.github.io/popup-kpi/';
 const SHARE_UTM={utm_source:'game_share',utm_medium:'referral',utm_campaign:'popup_kpi'};
 if(GA_ID&&!window.claude){
   const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(g);
@@ -313,7 +317,7 @@ const ENDS=[
 /* ───────── 3. 도트 그림 ───────── */
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 let W=140,H=150,Z=3;
-function size(){const r=$('scene').getBoundingClientRect();Z=Math.max(1.3,Math.min(r.width/134,r.height/128,5));W=Math.ceil(r.width/Z);H=Math.ceil(r.height/Z);cv.width=W;cv.height=H;cx.imageSmoothingEnabled=false;document.querySelectorAll('.bub').forEach(b=>b.remove())}
+function size(){const r=$('scene').getBoundingClientRect();Z=Math.max(1.3,Math.min(r.width/134,r.height/($('title').hidden?128:r.width>=700?150:172),5));W=Math.ceil(r.width/Z);H=Math.ceil(r.height/Z);cv.width=W;cv.height=H;cx.imageSmoothingEnabled=false;document.querySelectorAll('.bub').forEach(b=>b.remove())}
 const BODY=['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','.HHHSSSSHHH.','.HHSSSSSSHH.','.HSSSSSSSSH.','.HSESSSSESH.','.HCESSSSECH.','.LSSSMMSSSL.','.L.SSSSSS.L.','.LTTTTTTTTL.','..TTTTTTTT..','..STTTTTTS..','...PPPPPP...'];
 const LEGS=[['...PP..PP...','...BB..BB...'],['...PP.PP....','...BB..BB...'],['....PP.PP...','...BB..BB...']];
 const HAIR=['#4a2b20','#24202e','#8a4b2a','#d98d3c','#6b3a78','#2f3c5e'],SKIN=['#ffdcc2','#f7c7a3','#e0a578'],TOPS=['#4fb7c9','#ffd23f','#8d6be0','#ff8a5c','#ffffff','#5b8def','#e8527f'],PANT=['#3a4a7a','#5b4252','#8a7c9c','#2f2a3d'];
@@ -499,7 +503,7 @@ function stepPlay(dt){
   const h=9+clock*11;$('clock').textContent=`${Math.floor(h)}시 ${Math.floor(h%1*6)}0분`;
   const upTo=Math.floor(k*P.list.length);
   while(P.i<upTo){const o=P.list[P.i++];P.last=o;
-    if(actors.length<24||o.up||(o.lost&&actors.length<30))actors.push({id:id++,s:pickOf(CROWD),x:-8-R()*6,y:5+R()*7,dir:1,o,st:0,v:o.lost?95:46+R()*22,slot:o.lost?lineNo++%9:0,stop:W/2+(o.lost?([4,5,8].includes(D.ev)?-45+R()*70:16-(lineNo-1)%9*9):o.q?8+R()*12:-50+R()*62)});
+    if(actors.length<24||o.up||(o.lost&&actors.length<30))actors.push({id:id++,s:pickOf(CROWD),x:-8-R()*6,y:5+R()*7,dir:1,o,st:0,v:(o.lost?95:46+R()*22)*Math.max(1,W/170),slot:o.lost?lineNo++%9:0,stop:W/2+(o.lost?([4,5,8].includes(D.ev)?-45+R()*70:16-(lineNo-1)%9*9):o.q?8+R()*12:-50+R()*62)});
     else if(o.q)FX.sell()}
   if(P.last&&P.last.dry&&giftIdx>=0){giftIdx=-1;offer(-1);FX.alarm();if($('note'))$('note').textContent='예산이 바닥나서 사은품을 더 못 드려요!'}
   if(P.last){hud(P.last.sold,P.last.left,D.v0+P.last.dv);live(P.last)}
@@ -520,7 +524,7 @@ let prev=0;
 function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-prev)/1000||0);prev=ms;stepPlay(dt);stepActors(dt,performance.now());draw(ms);if(!$('offer').hidden)place($('offer'),W/2+14,H-34-44)}
 
 function choose(){
-  setMood('day');going=false;showStar=false;posDown=false;clock=.05;D=null;giftIdx=S.g===null||!giftOf(S.g)?null:S.g;$('title').hidden=true;$('clock').hidden=true;$('offer').hidden=true;hud();
+  setMood('day');going=false;showStar=false;posDown=false;clock=.05;D=null;giftIdx=S.g===null||!giftOf(S.g)?null:S.g;if(!$('title').hidden){$('title').hidden=true;size()}$('clock').hidden=true;$('offer').hidden=true;hud();
   saved=JSON.parse(JSON.stringify(S));
   const broke=S.left<CFG.channels[0].cost;if(S.c!==null&&S.left<adCost(S,S.c))S.c=null;
   const row=(k,legend,items)=>`<fieldset><legend>${legend}</legend><div class="row n${items.length}">${items.map((h,i)=>`<button class="pick" id="${k}${i}" data-k="${k}" data-i="${i}" aria-pressed="${S[k]===i}" ${k==='c'&&S.left<adCost(S,i)?'disabled':''}>${h}</button>`).join('')}</div></fieldset>`;
@@ -650,21 +654,39 @@ async function finish(preview){
   dash(884);x.drawImage(BOSS[0],56,908,96,128);x.fillStyle='#ffe3ec';x.fillRect(176,914,496,104);x.fillStyle='#3b1748';x.textAlign='left';F(20,1);x.fillText('팀장님',196,948);F(22);const sp=[...E.boss.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-E.boss.length/2)-Math.abs(b-E.boss.length/2)),cut=sp.find(i=>/[,.!?]/.test(E.boss[i-1])&&i>5)??sp[0],bl=x.measureText(E.boss).width>456?[E.boss.slice(0,cut),E.boss.slice(cut+1)]:[E.boss];bl.forEach((t,i)=>x.fillText(t,196,(bl.length>1?974:986)+i*28,460));
   x.textAlign='center';x.fillStyle='#c21f55';F(28,1);x.fillText(win?'퇴근을 승인합니다':'퇴근이 보류되었습니다',360,1084);
   $('rcp').src=c.toDataURL('image/png');$('rcp').alt=`퇴근 정산서. ${E.id}, ${E.line}. `+rows.map(r=>r.join(' ')).join(', ')+`. 팀장님: ${E.boss}`;
-  c.toBlob(b=>blob=b);$('msg').textContent='';$('end').hidden=false;$('end').scrollTop=0;
+  blob=null;c.toBlob(b=>blob=b);$('msg').textContent='';$('lk').hidden=true;$('end').hidden=false;$('end').scrollTop=0;
 }
 let dl=null;const framed=!!window.claude;if(framed&&window.claude.use)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+/* 이미지 저장: 휴대폰은 공유 창의 '이미지 저장', 컴퓨터는 바로 내려받기, 앱 안의 브라우저는 길게 누르기 */
+const UA=navigator.userAgent,phone=/Android|iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),inApp=/KAKAOTALK|Instagram|NAVER\(|FBAN|FBAV|Line\/|DaumApps/i.test(UA);
+const tell=t=>{$('msg').textContent=t},HOLD='위의 정산서 이미지를 길게 눌러 저장해 주세요.';
+const saved1=()=>track('image_save',{ending:E.id});
 $('save').onclick=async()=>{
-  try{if(framed){if(!dl)throw 0;await dl.save({filename:`[${E.id}] 퇴근정산서.png`,data:blob})}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`[${E.id}] 퇴근정산서.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
-    track('image_save',{ending:E.id});$('msg').textContent='정산서를 저장했어요.'}
-  catch{$('msg').textContent='정산서 이미지를 길게 눌러 저장해 주세요.'}
+  const name=`[${E.id}] 퇴근정산서.png`;
+  try{
+    if(!blob)blob=await(await fetch($('rcp').src)).blob();
+    if(framed){
+      if(!dl)dl=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(r,3000,null))]);
+      if(!dl)return tell(HOLD);
+      await dl.save({filename:name,data:blob});saved1();return tell('정산서를 저장했어요.')}
+    if(phone){
+      const file=new File([blob],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});saved1();return tell('열린 창에서 “이미지 저장”을 누르면 사진첩에 들어가요.')}
+      if(inApp)return tell(HOLD)}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);saved1();tell('정산서를 저장했어요. 내려받기 폴더를 확인해 주세요.')
+  }catch(e){tell(e&&(e.name==='AbortError'||e.code==='declined')?'저장을 취소했어요.':HOLD)}
 };
+/* 결과 공유: UTM이 붙은 링크를 화면에 보여주고, 휴대폰은 공유 창 / 컴퓨터는 복사 */
+const shareUrl=()=>PUBLIC_URL+'?'+new URLSearchParams({...SHARE_UTM,utm_content:E.code});
+const shareText=()=>`내 결과는 '${E.id}'! 3일 동안 ${S.sold}개 팔고 ${S.sold>=CFG.goal?'퇴근했어요':'아직 회사예요'}. 팝업 KPI 달성해야 퇴근합니다`;
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t)}catch{$('lkUrl').focus();$('lkUrl').select();if(!document.execCommand('copy'))return tell('링크를 길게 눌러 복사해 주세요.')}track('result_share',{ending:E.id,method:'copy'});tell(ok)};
 $('share').onclick=async()=>{
-  const text=`내 결과는 '${E.id}'! 3일 동안 ${S.sold}개 팔고 ${S.sold>=CFG.goal?'퇴근했어요':'아직 회사예요'}. 팝업 KPI 달성해야 퇴근합니다`,url=framed?'':location.origin+location.pathname+'?'+new URLSearchParams({...SHARE_UTM,utm_content:E.code});
-  try{if(!framed&&navigator.share){await navigator.share({title:document.title,text,url});track('result_share',{ending:E.id,method:'share'});return}
-    await navigator.clipboard.writeText((text+' '+url).trim());track('result_share',{ending:E.id,method:'copy'});$('msg').textContent='결과 문구를 복사했어요. 붙여넣어 자랑해 보세요.'}
-  catch(e){if(e&&e.name==='AbortError')return;$('msg').textContent='공유가 막혀 있어요. 정산서 이미지를 저장해서 보내주세요.'}
+  $('lk').hidden=false;$('lkUrl').value=shareUrl();
+  if(phone&&!framed&&navigator.share)try{await navigator.share({title:document.title,text:shareText(),url:shareUrl()});track('result_share',{ending:E.id,method:'share'});return tell('공유했어요!')}catch(e){if(e&&e.name==='AbortError')return}
+  await copy(shareText()+' '+shareUrl(),'결과와 링크를 복사했어요. 붙여넣어 자랑해 보세요.');
 };
+$('lkCopy').onclick=()=>copy(shareUrl(),'링크를 복사했어요.');
 $('again').onclick=()=>{track('replay');$('end').hidden=true;actors.forEach(p=>p.bub&&p.bub.remove());actors=[];S=newGame();choose()};
 $('gaNote').hidden=!(GA_ID&&!window.claude);
 $('start').onclick=()=>{track('game_start');choose()};
