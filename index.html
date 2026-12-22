@@ -8,8 +8,8 @@
 <meta property="og:title" content="팝업 KPI 달성해야 퇴근합니다">
 <meta property="og:description" content="예산 100만 원, 3일 안에 300개! 나는 어떤 팝업 마케터일까?">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://6silverlv-netizen.github.io/popup-kpi/">
-<meta property="og:image" content="https://6silverlv-netizen.github.io/popup-kpi/og.png">
+<meta property="og:url" content="https://iritennomarketargetto.github.io/popup-kpi/">
+<meta property="og:image" content="https://iritennomarketargetto.github.io/popup-kpi/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -160,7 +160,7 @@ const CFG={
 /* ───────── GA4 연결: 따옴표 안에 측정 ID(G-로 시작)를 넣으면 켜집니다 ───────── */
 const GA_ID='G-Y698PS7HHV';
 /* 결과 공유 링크에 붙는 UTM: 바꾸고 싶으면 여기만 고치세요. utm_content에는 결과 유형이 자동으로 들어갑니다 */
-const PUBLIC_URL='https://6silverlv-netizen.github.io/popup-kpi/';
+const PUBLIC_URL='https://iritennomarketargetto.github.io/popup-kpi/';
 const SHARE_UTM={utm_source:'game_share',utm_medium:'referral',utm_campaign:'popup_kpi'};
 if(GA_ID&&!window.claude){
   const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(g);
@@ -678,7 +678,7 @@ $('save').onclick=async()=>{
   }catch(e){tell(e&&(e.name==='AbortError'||e.code==='declined')?'저장을 취소했어요.':HOLD)}
 };
 /* 결과 공유: UTM이 붙은 링크를 화면에 보여주고, 휴대폰은 공유 창 / 컴퓨터는 복사 */
-const shareUrl=()=>PUBLIC_URL+'?'+new URLSearchParams({...SHARE_UTM,utm_content:E.code});
+const shareUrl=()=>(location.hostname.endsWith('.github.io')?location.origin+location.pathname:PUBLIC_URL)+'?'+new URLSearchParams({...SHARE_UTM,utm_content:E.code});
 const shareText=()=>`내 결과는 '${E.id}'! 3일 동안 ${S.sold}개 팔고 ${S.sold>=CFG.goal?'퇴근했어요':'아직 회사예요'}. 팝업 KPI 달성해야 퇴근합니다`;
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t)}catch{$('lkUrl').focus();$('lkUrl').select();if(!document.execCommand('copy'))return tell('링크를 길게 눌러 복사해 주세요.')}track('result_share',{ending:E.id,method:'copy'});tell(ok)};
 $('share').onclick=async()=>{
