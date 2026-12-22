@@ -349,6 +349,46 @@ const LET={P:['111','101','111','100','100'],O:['111','101','101','101','111'],U
 const f=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 const SKY=[[0,'#8fd3f4','#e6f6fb'],[.5,'#5cc0ee','#d3f0f7'],[.8,'#ff9a76','#ffdf9e'],[1,'#33205c','#8a4a8f']];
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+Object.assign(LET,{C:['111','100','100','100','111'],A:['111','101','111','101','101'],F:['111','100','110','100','100'],E:['111','100','110','100','111']});
+/* 성수동 배경은 화면 크기가 바뀔 때 한 번만 그려 두고 재사용 */
+let townKey='',townArt={};
+function town(base,C,night){
+  const key=[W,H,base].join();if(key!==townKey){townKey=key;townArt={}}
+  if(townArt[night])return townArt[night];
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')},bg=mk(),fg=mk();
+  let g=bg;const p=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const pal=night?{b1:'#7a3a45',b2:'#8f4a50',b3:'#5c2a3a',gr:'#6d6485',g2:'#857c9c',far:'#4a3276',gl:'#ffd98a',fr:'#2a1238',tr:'#2f5a55',t2:'#3d6f66',ra:'#5b4f7c',r2:'#74679a',rf:'#4a3a62'}
+                      :{b1:'#b9543c',b2:'#cf6e52',b3:'#8f3d2c',gr:'#b9b2ad',g2:'#d3cdc7',far:'#b3cfe0',gl:'#8cc3da',fr:'#3b2a33',tr:'#4f9a5b',t2:'#6db972',ra:'#a59fa6',r2:'#c3bdc2',rf:'#6e5a60'};
+  const brick=(x,y,w,h)=>{p(pal.b1,x,y,w,h);for(let j=1;j<h;j+=4)for(let i=(j>>2)%2?1:4;i<w-3;i+=8)p(((i*7+j*3)%5)?pal.b2:pal.b3,x+i,y+j,4,2);p(pal.b3,x+w-1,y,1,h)};
+  const arch=(x,y,w,h)=>{p(pal.fr,x,y+1,w,h-1);p(pal.fr,x+1,y,w-2,1);p(pal.gl,x+1,y+2,w-2,h-3);p(pal.fr,x+(w>>1),y+1,1,h-1);p(pal.fr,x,y+(h>>1),w,1)};
+  const saw=(x,y,w,n)=>{const s=w/n;for(let i=0;i<n;i++)for(let k=0;k<9;k++){const q=s*(k+1)/9;p(k>6?pal.rf:pal.b3,x+i*s,y-9+k,q,1);if(k>2&&k<8)p(pal.gl,x+i*s+1,y-9+k,2,1)}};
+  const word=(t,x,y,c)=>{for(const ch of t){LET[ch].forEach((r,j)=>[...r].forEach((v,i)=>v==='1'&&p(c,x+i,y+j)));x+=4}};
+  // 먼 아파트, 서울숲
+  for(let i=0;i<W/40+1;i++){const x=i*40+(i*i*7)%13,h=74+(i*29)%4*9;p(pal.far,x,base-h,11,h);p(pal.far,x+14,base-h+9,11,h)}
+  // 고가 전철 다리
+  p(pal.ra,0,base-91,W,6);p(pal.r2,0,base-91,W,2);for(let x=(C%46)-46;x<W;x+=46){p(pal.ra,x,base-85,7,85);p(pal.r2,x,base-85,2,85);p(pal.ra,x-4,base-85,15,3)}
+  for(let x=0;x<W;x+=9)p(pal.r2,x,base-94,1,3);
+  g=fg;
+  const kinds=[
+    x=>{const w=50,h=38;brick(x,base-h,w,h);saw(x,base-h,w,4);for(let i=0;i<3;i++)arch(x+5+i*15,base-h+7,10,13);p(pal.rf,x+17,base-15,16,15);for(let j=0;j<15;j+=3)p(pal.gr,x+18,base-14+j,14,1);return w}, // 톱니 지붕 공장
+    x=>{const w=36,h=48;p(pal.gr,x,base-h,w,h);p(pal.g2,x,base-h,w,2);p(pal.fr,x+4,base-h+8,28,13);p(pal.gl,x+5,base-h+9,12,11);p(pal.gl,x+19,base-h+9,12,11);p(pal.fr,x+4,base-20,28,20);p(pal.gl,x+5,base-19,17,19);p(pal.g2,x+24,base-18,7,18);p(pal.fr,x+7,base-h+24,20,7);word('CAFE',x+9,base-h+25,'#ffffff');return w}, // 콘크리트 카페
+    x=>{const w=40,h=54;brick(x,base-h,w,h);p(pal.g2,x-1,base-h-2,w+2,3);for(let r=0;r<2;r++)for(let i=0;i<3;i++)arch(x+4+i*12,base-h+6+r*17,8,11);p(pal.fr,x+4,base-14,32,14);p(pal.gl,x+5,base-13,19,13);p('#ffd23f',x+3,base-17,34,3);p('#3fae6a',x+27,base-h-10,9,7);p(pal.fr,x+28,base-h-3,1,2);p(pal.fr,x+34,base-h-3,1,2);return w}, // 붉은 벽돌 상가와 옥상 물탱크
+    x=>{const w=44,h=34;brick(x,base-h,w,h);for(let k=0;k<11;k++)p(k<2?pal.rf:pal.b1,x+22-(k+1)*2,base-h-11+k,(k+1)*4,1);p(pal.fr,x+18,base-h-5,8,7);p(pal.gl,x+19,base-h-4,6,5);arch(x+4,base-h+8,9,14);arch(x+31,base-h+8,9,14);p(pal.fr,x+16,base-20,12,20);p('#8d6be0',x+17,base-19,10,19);p('#ffd23f',x+19,base-15,6,6);return w} // 박공 창고, 포스터 문
+  ];
+  let x=C+86,n=0;while(x<W+4){x+=kinds[n++%4](x)+3}
+  x=C-86;n=2;while(x>-4){const w=[50,36,40,44][n%4];x-=w;kinds[n++%4](x);x-=3}
+  // 매장이 들어선 큰 벽돌 공장
+  brick(C-83,base-78,166,78);saw(C-83,base-78,166,8);p(pal.g2,C-84,base-79,168,2);
+  for(const i of[-80,-66,-52,-38,28,42,56,70])arch(C+i,base-75,10,9);
+  for(const i of[-80,70])arch(C+i,base-50,10,22);
+  // 전봇대와 전선, 가로수
+  for(let q=-1;q<=1;q+=2)for(let d=94;d<W/2+20;d+=78){const X=C+q*d;p(pal.fr,X,base-66,2,66);p(pal.fr,X-6,base-62,14,1);p(pal.fr,X-4,base-57,10,1);p(pal.rf,X+2,base-54,4,7);for(let i=0;i<78;i++){const sag=Math.round(Math.sin(i/78*Math.PI)*5);p(pal.fr,X+q*i,base-62+sag);p(pal.fr,X+q*i,base-57+sag)}
+    const tx=X+q*30;p('#7a4a35',tx,base-14,2,14);p(pal.tr,tx-7,base-29,16,13);p(pal.tr,tx-4,base-33,10,20);p(pal.t2,tx-5,base-28,6,5);p(pal.t2,tx+1,base-32,4,3)}
+  // 보도블록과 도로
+  p(night?'#6b4a5c':'#c98f78',0,base,W,12);for(let j=0;j<12;j+=3)for(let i=(j%2)*4;i<W;i+=8)p(night?'#7d586a':'#d8a48c',i,base+j,7,2);
+  p(night?'#d9cfe6':'#efe6df',0,base,W,1);p(night?'#5d5170':'#857d88',0,base+12,W,22);p(night?'#786b8e':'#a9a1ab',0,base+12,W,2);for(let i=0;i<W;i+=16)p('#ffffff',i+3,base+29,8,1);
+  return townArt[night]=[bg.canvas,fg.canvas];
+}
 let clock=.12,actors=[],shake=0,posDown=false,rain=false,stockSold=0,frame=0,giftIdx=null,showStar=false,going=false;
 function draw(ms){
   let k=1;while(k<3&&SKY[k][0]<clock)k++;
@@ -358,11 +398,12 @@ function draw(ms){
   if(night){for(let i=0;i<26;i++)f('#fff',(i*53)%W,(i*29)%(base*.55),1,1);f('#fff3c4',C+38,10,11,11);f(top,C+42,8,9,9)}
   else{const sy=8+Math.max(0,clock-.4)*70;f(clock>.6?'#ffe08a':'#fff3b0',C-52,sy+2,16,12);f(clock>.6?'#ffe08a':'#fff3b0',C-50,sy,12,16)}
   for(let i=0;i<4;i++){const x=((i*71+ms/260)%(W+50))-40,y=16+i*13%31;f(night?'#6d4a86':'#ffffff',x,y,22,5);f(night?'#6d4a86':'#ffffff',x+5,y-4,11,4)}
-  // 뒤쪽 건물
-  const far=mix(low,'#7d5fa0',.45),near=mix(low,'#5a3d80',.7);
-  for(let i=-1;i<W/22+1;i++){const h=52+((i*37+111)%5)*11;f(far,i*22,base-h,20,h)}
-  for(let i=-1;i<W/30+1;i++){const h=34+((i*53+159)%4)*12,x=i*30+8;f(near,x,base-h,25,h);for(let y=0;y<h-10;y+=8)for(let q=0;q<3;q++)f(night&&(i+y+q)%3?'#ffe08a':mix(near,'#ffffff',.18),x+4+q*7,base-h+5+y,3,4)}
-  f('#8c7699',0,base,W,34);f('#a690b2',0,base,W,3);f('#75607f',0,base+27,W,7);for(let i=0;i<W;i+=16)f('#ffffff',i+3,base+30,8,1);
+  // 성수동 거리: 고가 전철 → 벽돌 공장들
+  const T0=town(base,C,night),run=(ms/28)%(W+520)-140;
+  cx.drawImage(T0[0],0,0);
+  if(run<W+8)for(let i=0;i<4;i++){const x=Math.round(run-i*34),y=base-101;f('#3b1748',x,y-1,33,11);f('#e9eef2',x+1,y,31,9);f('#3fae6a',x+1,y+6,31,2);for(let q=0;q<4;q++)f(night?'#ffe08a':'#7db7d6',x+3+q*7,y+2,5,3)}
+  cx.drawImage(T0[1],0,0);
+  if(!night&&clock>.55)f(`rgba(255,120,60,${Math.min(.2,(clock-.55)*.8)})`,0,0,W,base);
   // 매장
   const L=C-61,T=base-72;
   f('#3b1748',L-1,T+13,124,60);f(night?'#fff0c9':'#fff0f5',L+1,T+15,120,57);f(night?'#ffdf9e':'#ffd3e0',L+1,T+60,120,12);
